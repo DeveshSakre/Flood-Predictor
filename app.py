@@ -7,6 +7,7 @@ uncertainty intervals, and benchmark comparisons across the 37 held-out unseen t
 """
 
 from datetime import datetime, date
+import json
 from pathlib import Path
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
@@ -14,6 +15,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.predict import EndToEndFloodPredictor
 from src.visualization.demo_data import (
     get_repo_root,
     get_test_gauge_ids,
@@ -121,6 +123,11 @@ def get_cached_overall_summary():
 @st.cache_data
 def get_cached_summary_json():
     return load_summary_json()
+
+
+@st.cache_resource
+def get_cached_strict_t1_predictor():
+    return EndToEndFloodPredictor()
 
 
 # -----------------------------------------------------------------------------
@@ -629,3 +636,115 @@ with st.expander("Operational Zero-Observed Ungauged Demonstration Note"):
     st.markdown("""
     The repository split definitions note five operational zero-observed ungauged catchments (`05020`, `15029`, `17004`, `17010`, `17020`) where no historical streamflow observations exist. For those catchments, the selected-day panel may show predictive quantiles ($Q_{10}, Q_{50}, Q_{90}$), but must display **Observed discharge: Not available**. No benchmark metrics (NSE, KGE, RMSE) or uncertainty calibration against ground truth are calculated for those basins. The core benchmark comparison focuses strictly on the 37 validated held-out test catchments where rigorous metric validation is established.
     """)
+
+# -----------------------------------------------------------------------------
+# SECTION 9: LIVE END-TO-END STRICT t-1 FLOOD PREDICTOR (src.predict)
+# -----------------------------------------------------------------------------
+st.markdown("---")
+st.header("9. Live End-to-End Strict t-1 Flood Predictor (`src.predict`)")
+st.caption(
+    "Runs live Option B discharge prediction (`RegionalTCN + RiverGAT + QuantileHead`) + strict `t-1` causal "
+    "XGBoost flood classification (`forcing_lag_days=1`, zero same-day weather access)."
+)
+
+pred_col1, pred_col2 = st.columns([2, 1])
+demo_choices = [
+    "12026 (Test - Narmada: Hoshangabad)",
+    "12004 (Test - Narmada: Barmanghat)",
+    "12020 (Test - Narmada: Garudeshwar)",
+    "05020 (Ungauged Demo)",
+    "15029 (Ungauged Demo)",
+    "17004 (Ungauged Demo)",
+    "17010 (Ungauged Demo)",
+    "17020 (Ungauged Demo)",
+    f"{selected_gauge} (Sidebar Selected Test Gauge)",
+]
+with pred_col1:
+    chosen_label = st.selectbox(
+        "Select catchment for live strict t-1 inference:",
+        options=demo_choices,
+        index=0,
+    )
+    live_gid = chosen_label.split(" ")[0]
+with pred_col2:
+    live_date = st.date_input(
+        "Target forecast date:",
+        value=date(2005, 8, 18),
+        min_value=date(1980, 1, 1),
+        max_value=date(2020, 12, 31),
+        key="strict_t1_live_date",
+    )
+
+try:
+    engine = get_cached_strict_t1_predictor()
+    live_res = engine.predict(live_gid, live_date.strftime("%Y-%m-%d"))
+
+    if live_res["status"] == "OK":
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Predicted Q50 (m³/s)", f"{live_res['predicted_discharge_m3s']:.1f}", f"P10–P90: {live_res['q10_m3s']:.1f} – {live_res['q90_m3s']:.1f}")
+        c2.metric("Flood Prediction", live_res["flood_prediction"], f"Partition: {live_res['partition']}")
+        c3.metric("Exp. Risk Score", f"{live_res['experimental_risk_score']:.4f}", f"Raw XGB: {live_res['raw_classifier_score']:.4f}")
+        c4.metric("Risk Category", live_res["risk_category"], "ALERT ≥ 0.21 | HIGH ≥ 0.69")
+        st.info(
+            f"**Causality:** {live_res['causality_mode']}  \n"
+            f"**Calibration Status:** {live_res['calibration_status']}  \n"
+            f"**Disclaimer:** {live_res['risk_category_note']}"
+        )
+    else:
+        st.warning(f"**{live_res['status']}** (`{live_res['partition']}`) — {live_res['status_reason']} | Tier: `{live_res['risk_category']}`")
+except Exception as exc:
+    st.error(f"Could not run live strict t-1 predictor: {exc}")
+
+# -----------------------------------------------------------------------------
+# SECTION 10: FLOOD CLASSIFICATION TRACKS, PERIOD-MATCHED VERIFICATION & AUDIT
+# -----------------------------------------------------------------------------
+st.markdown("---")
+st.header("10. Flood Classification Verification, Period-Matched Discharge & Audit")
+
+repo_root_p = get_repo_root()
+tab_period, tab_t1, tab_demo5, tab_audit = st.tabs([
+    "Period-Matched Discharge (Verified)",
+    "Strict t-1 Flood Classifier & Plots",
+    "5 Ungauged Demo Forward Counts",
+    "Leakage & Data Audit Status",
+])
+
+with tab_period:
+    v_comp_path = repo_root_p / "results" / "comparison" / "verified_discharge_comparison.csv"
+    if v_comp_path.exists():
+        v_df = pd.read_csv(v_comp_path)
+        st.dataframe(v_df, use_container_width=True)
+    else:
+        st.warning("Run `experiments/baseline/verify_discharge_pipeline.py` to generate period-matched comparison.")
+
+with tab_t1:
+    st.markdown(
+        "**Three Tracks Preserved Separately:** Track A (`Q98/Q95` pre-1999 threshold proxy), "
+        "Track B1 (non-operational same-day-weather research benchmark in `results/flood_classifier/`), and "
+        "Track B2 (**strict $t-1$ causal operational XGBoost** in `results/flood_classifier_strict_t1/`)."
+    )
+    two_tier_path = repo_root_p / "results" / "flood_classifier_strict_t1" / "two_tier_alert_evaluation.csv"
+    if two_tier_path.exists():
+        tt_df = pd.read_csv(two_tier_path)
+        st.subheader("Two-Tier Screening Design (`ALERT = 0.21`, `HIGH_RISK = 0.69`)")
+        st.dataframe(tt_df[tt_df["alert_threshold"].isin([0.21])], use_container_width=True)
+
+    p_col1, p_col2 = st.columns(2)
+    tradeoff_img = repo_root_p / "results" / "flood_classifier_strict_t1" / "plots" / "strict_t1_vs_benchmark_tradeoff.png"
+    calib_img = repo_root_p / "results" / "flood_classifier_strict_t1" / "plots" / "strict_t1_calibration_shift.png"
+    if tradeoff_img.exists():
+        p_col1.image(str(tradeoff_img), caption="Strict t-1 vs Same-Day Benchmark Tradeoff", use_container_width=True)
+    if calib_img.exists():
+        p_col2.image(str(calib_img), caption="Calibration Under Regional Prevalence Shift", use_container_width=True)
+
+with tab_demo5:
+    demo5_path = repo_root_p / "results" / "flood_classifier_strict_t1" / "demo_ungauged_strict_t1_summary.csv"
+    if demo5_path.exists():
+        st.dataframe(pd.read_csv(demo5_path), use_container_width=True)
+        st.caption("Forward screening tier counts only across 14,912 valid days (1980–2020); zero ground-truth labels fabricated.")
+
+with tab_audit:
+    audit_path = repo_root_p / "results" / "audit" / "comprehensive_audit_results.json"
+    if audit_path.exists():
+        with open(audit_path, "r", encoding="utf-8") as f:
+            st.json(json.load(f))

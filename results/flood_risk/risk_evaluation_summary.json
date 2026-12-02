@@ -1,0 +1,147 @@
+{
+  "track": "Track A (Retrospective Pre-1999 Statistical Proxy Threshold Baseline)",
+  "evaluation_period": "1999-10-01 to 2009-09-30",
+  "disclaimer": "Thresholds are statistical Q98/Q95 proxies computed from pre-1999 observed discharge on the test catchments. They are NOT official CWC thresholds and cannot be computed directly on zero-observation ungauged basins.",
+  "boundaries": {
+    "alert_ratio": 0.7,
+    "high_risk_ratio": 1.0
+  },
+  "catchments_total": 37,
+  "catchments_with_valid_pre1999_threshold": 34,
+  "catchments_unknown_threshold": 3,
+  "q98_point_rule": {
+    "n_evaluated_days": 119033,
+    "n_true_high_risk_days": 1977,
+    "positive_rate_pct": 1.6608839565498645,
+    "binary_high_risk": {
+      "accuracy": 0.9779472919274487,
+      "precision": 0.36397984886649876,
+      "recall_high_risk": 0.4385432473444613,
+      "f1_high_risk": 0.3977976600137646,
+      "false_alarm_rate": 0.01294252323674139,
+      "pr_auc": 0.36310210265650394,
+      "tp": 867,
+      "fp": 1515,
+      "fn": 1110,
+      "tn": 115541
+    },
+    "three_class": {
+      "accuracy": 0.9622373627481454,
+      "macro_f1": 0.505364927014707,
+      "labels": [
+        "NORMAL",
+        "ALERT",
+        "HIGH_RISK"
+      ],
+      "confusion_matrix": [
+        [
+          113474,
+          1011,
+          1178
+        ],
+        [
+          859,
+          197,
+          337
+        ],
+        [
+          791,
+          319,
+          867
+        ]
+      ]
+    },
+    "unknown_rows_total": 10959,
+    "missing_y_true_rows": 7111
+  },
+  "q98_uncertainty_interval_rule": {
+    "n_evaluated_days": 119033,
+    "n_true_high_risk_days": 1977,
+    "positive_rate_pct": 1.6608839565498645,
+    "binary_high_risk": {
+      "accuracy": 0.98425646669411,
+      "precision": 0.5840130505709625,
+      "recall_high_risk": 0.18108244815376834,
+      "f1_high_risk": 0.27644787644787644,
+      "false_alarm_rate": 0.002178444505194095,
+      "pr_auc": 0.36310210265650394,
+      "tp": 358,
+      "fp": 255,
+      "fn": 1619,
+      "tn": 116801
+    },
+    "three_class": {
+      "accuracy": 0.938664067947544,
+      "macro_f1": 0.4842419579521327,
+      "labels": [
+        "NORMAL",
+        "ALERT",
+        "HIGH_RISK"
+      ],
+      "confusion_matrix": [
+        [
+          110518,
+          4978,
+          167
+        ],
+        [
+          449,
+          856,
+          88
+        ],
+        [
+          399,
+          1220,
+          358
+        ]
+      ]
+    },
+    "unknown_rows_total": 10959,
+    "missing_y_true_rows": 7111
+  },
+  "q95_point_rule_sensitivity": {
+    "n_evaluated_days": 119033,
+    "n_true_high_risk_days": 5181,
+    "positive_rate_pct": 4.352574496148127,
+    "binary_high_risk": {
+      "accuracy": 0.9580620500197424,
+      "precision": 0.5168,
+      "recall_high_risk": 0.5610885929357267,
+      "f1_high_risk": 0.538034425319267,
+      "false_alarm_rate": 0.023873098408460105,
+      "pr_auc": 0.5391100014393577,
+      "tp": 2907,
+      "fp": 2718,
+      "fn": 2274,
+      "tn": 111134
+    },
+    "three_class": {
+      "accuracy": 0.933951089193753,
+      "macro_f1": 0.5593170802567097,
+      "labels": [
+        "NORMAL",
+        "ALERT",
+        "HIGH_RISK"
+      ],
+      "confusion_matrix": [
+        [
+          107808,
+          1393,
+          1829
+        ],
+        [
+          1477,
+          456,
+          889
+        ],
+        [
+          1514,
+          760,
+          2907
+        ]
+      ]
+    },
+    "unknown_rows_total": 10959,
+    "missing_y_true_rows": 7111
+  }
+}

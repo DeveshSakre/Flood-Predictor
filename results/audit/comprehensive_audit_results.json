@@ -1,0 +1,133 @@
+{
+  "splits": {
+    "counts": {
+      "source_train": 169,
+      "val": 36,
+      "test": 37,
+      "ungauged_demo": 5
+    },
+    "overlaps": {
+      "train_val": 0,
+      "train_test": 0,
+      "train_demo": 0,
+      "val_test": 0,
+      "val_demo": 0,
+      "test_demo": 0
+    },
+    "all_disjoint": true
+  },
+  "oof_folds": {
+    "total_assigned": 169,
+    "unique_catchments": 169,
+    "matches_source_train_exact": true,
+    "overlap_with_val": 0,
+    "overlap_with_test": 0,
+    "overlap_with_demo": 0,
+    "fold_sizes": {
+      "0": 25,
+      "1": 41,
+      "2": 50,
+      "3": 15,
+      "4": 38
+    }
+  },
+  "graph_isolation": {
+    "node_counts": {
+      "train": 169,
+      "val": 36,
+      "test": 37
+    },
+    "matches_partition_ids": true,
+    "node_overlaps": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "edges_strictly_intra_partition": true
+  },
+  "static_attributes": {
+    "num_static_features": 129,
+    "any_discharge_or_flood_columns": [],
+    "benign_dam_and_wetland_fraction_cols": [
+      "flood_frac",
+      "flooded_veg_frac",
+      "overflow_frac"
+    ],
+    "zero_static_target_leakage": true
+  },
+  "indofloods_matching": {
+    "total_matched_rows": 214,
+    "eligible_supervised_catchments": 112,
+    "eligible_by_split": {
+      "SOURCE_GAUGED_TRAIN": 67,
+      "EXCLUDED_UNGAUGED_NESTED": 15,
+      "HELD_OUT_GAUGED_VAL": 15,
+      "EXCLUDED_LOW_OBSERVATION": 10,
+      "HELD_OUT_GAUGED_TEST": 3,
+      "POSSIBLE_UNGAUGED_DEPLOYMENT": 2
+    },
+    "eligible_by_basin": {
+      "EXCLUDED_LOW_OBSERVATION__Godavari": 4,
+      "EXCLUDED_LOW_OBSERVATION__Krishna": 3,
+      "EXCLUDED_LOW_OBSERVATION__Subernarekha": 2,
+      "EXCLUDED_LOW_OBSERVATION__WFRN": 1,
+      "EXCLUDED_UNGAUGED_NESTED__Godavari": 5,
+      "EXCLUDED_UNGAUGED_NESTED__Krishna": 3,
+      "EXCLUDED_UNGAUGED_NESTED__Mahi": 3,
+      "EXCLUDED_UNGAUGED_NESTED__Narmada": 2,
+      "EXCLUDED_UNGAUGED_NESTED__Tapi": 2,
+      "HELD_OUT_GAUGED_TEST__Narmada": 3,
+      "HELD_OUT_GAUGED_VAL__Cauvery": 11,
+      "HELD_OUT_GAUGED_VAL__Tapi": 4,
+      "POSSIBLE_UNGAUGED_DEPLOYMENT__WFRN": 2,
+      "SOURCE_GAUGED_TRAIN__Brahmani-Baitarani": 2,
+      "SOURCE_GAUGED_TRAIN__EFRN": 4,
+      "SOURCE_GAUGED_TRAIN__EFRS": 6,
+      "SOURCE_GAUGED_TRAIN__Godavari": 4,
+      "SOURCE_GAUGED_TRAIN__Krishna": 21,
+      "SOURCE_GAUGED_TRAIN__Subernarekha": 2,
+      "SOURCE_GAUGED_TRAIN__WFRN": 6,
+      "SOURCE_GAUGED_TRAIN__WFRS": 22
+    },
+    "narmada_test_ids": [
+      "12004",
+      "12020",
+      "12026"
+    ],
+    "narmada_test_in_train_or_val": [],
+    "other_narmada_in_train": [],
+    "other_narmada_in_val": [],
+    "demo_ids_in_eligible_supervised": [],
+    "raw_indofloods_present": true
+  },
+  "feature_causality_and_nwp": {
+    "strict_t1_feature_count": 47,
+    "strict_t1_matches_expected_order": true,
+    "strict_t1_unlagged_day_t_met_violations": [],
+    "strict_t1_zero_day_t_weather_leakage": true,
+    "sameday_benchmark_feature_count": 47,
+    "sameday_benchmark_unlagged_day_t_met_cols": [
+      "prcp(mm/day)",
+      "prcp_roll_3d_sum",
+      "prcp_roll_7d_sum",
+      "prcp_roll_14d_sum",
+      "tmax(C)",
+      "tmin(C)",
+      "rel_hum(%)",
+      "pet_gleam(mm/day)",
+      "sm_lvl1(kg/m2)",
+      "sm_lvl2(kg/m2)",
+      "sm_lvl3(kg/m2)",
+      "sm_lvl4(kg/m2)"
+    ],
+    "nwp_local_archive_present": false,
+    "nwp_operational_blocker": "No local 1980-2020 daily gridded NWP reforecast archive exists under data/raw/. Historical NOAA GEFSv12 (2000-2019, s3://noaa-gefs-retrospective/) and NCAR GFS ds084.1 require large external GRIB extraction and only partially cover the 1980-2020 record (none pre-2000). Therefore, the operational deployable model is strict t-1 causal inference.",
+    "nwp_required_variables": [
+      "issuance_cycle",
+      "spatial_aggregation",
+      "required_columns",
+      "recommended_sources",
+      "anti_leakage_note"
+    ]
+  }
+}

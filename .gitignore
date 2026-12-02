@@ -119,3 +119,9 @@ scratch/
 !experiments/*/.gitkeep
 !results/*/.gitkeep
 results/regional_tcn/*_predictions.csv
+
+# Exclude >10MB random forest classifier weights & large regenerable OOF/feature caches
+# (exceeds GitHub's 100MB file limit: train_features_labels.csv.gz = 116.4MB)
+results/flood_classifier/cache/
+models/flood_classifier/random_forest_flood_classifier.joblib
+models/flood_classifier_strict_t1/random_forest_strict_t1_classifier.joblib

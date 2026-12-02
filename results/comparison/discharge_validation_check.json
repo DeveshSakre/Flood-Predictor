@@ -1,0 +1,38 @@
+{
+  "checkpoints_verified": {
+    "regional_tcn": "models\\regional_tcn\\regional_tcn_best.pt",
+    "river_gat": "models\\gat\\river_gat_encoder.pt",
+    "quantile_head": "models\\quantile\\option_b_quantile_head_best.pt",
+    "base_tcn_weights_present": false,
+    "xgboost_weights_present": false
+  },
+  "tensor_contract": {
+    "dynamic_shape": [
+      1,
+      64,
+      20
+    ],
+    "static_shape": [
+      1,
+      129
+    ],
+    "tcn_embedding_dim": 128,
+    "gat_node_features": 6,
+    "gat_edge_features": 4,
+    "gat_embedding_dim": 64,
+    "quantile_input_dim": 192,
+    "quantile_output_dim": 3,
+    "target_mean_m3s": 178.805941252659,
+    "target_std_m3s": 1343.6230096856852,
+    "units": "m3/s"
+  },
+  "live_vs_archived_reproducibility": {
+    "test_catchments_evaluated": 37,
+    "total_live_timesteps": 135161,
+    "max_abs_diff_q50_m3s": 0.0029296875,
+    "max_abs_diff_q90_m3s": 0.0078125,
+    "quantile_crossing_violations": 0,
+    "all_non_negative": true
+  },
+  "elapsed_seconds": 154.05
+}

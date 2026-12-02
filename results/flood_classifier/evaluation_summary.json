@@ -1,0 +1,352 @@
+{
+  "geographical_limitation": "Only 3 of the 37 held-out test catchments (12004, 12020, 12026 in the Narmada basin) have INDOFLOODS ground-truth event labels (0 Mahanadi test catchments match). Over 1999-2009 there are only 11 flood events (15 flood days), so bootstrap 95% CIs and 1980-2020 results (67 events / 135 flood days) are reported separately.",
+  "best_model_type": "xgboost",
+  "models": {
+    "random_forest": {
+      "calibrator_method": "isotonic",
+      "decision_threshold": 0.11,
+      "test_1980_2020": {
+        "n_samples": 41802,
+        "n_positive_flood_days": 135,
+        "n_negative_non_flood_days": 41667,
+        "positive_rate_pct": 0.3229510549734462,
+        "decision_threshold": 0.11,
+        "accuracy": 0.7891488445528922,
+        "precision": 0.014868641699273337,
+        "recall": 0.9851851851851852,
+        "f1": 0.029295154185022026,
+        "macro_f1": 0.4555122649782928,
+        "pr_auc": 0.22951276470572582,
+        "roc_auc": 0.9820596101897852,
+        "brier_score": 0.035724219169958514,
+        "log_loss": 0.2075194589165713,
+        "false_alarm_rate": 0.21148630810953511,
+        "confusion_matrix": {
+          "tn": 32855,
+          "fp": 8812,
+          "fn": 2,
+          "tp": 133
+        },
+        "bootstrap_95_ci": {
+          "recall": [
+            0.9618152680652681,
+            1.0
+          ],
+          "precision": [
+            0.012393423308506561,
+            0.017406522715057788
+          ],
+          "f1": [
+            0.024480724269664092,
+            0.03420957925470602
+          ],
+          "pr_auc": [
+            0.19159140871617764,
+            0.26792109215068793
+          ]
+        },
+        "calibration_curve": {
+          "fraction_of_positives": [
+            0.00011983223487118035,
+            0.0,
+            0.0,
+            0.0002304147465437788,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.033833630119562454
+          ],
+          "mean_predicted_value": [
+            0.0,
+            0.0010052867108205194,
+            0.0027812642699221674,
+            0.0030871405625763236,
+            0.003395666968724118,
+            0.006524320612116157,
+            0.061580108886932966,
+            0.22597279928337258,
+            0.5473487419892697
+          ]
+        }
+      },
+      "test_1980_2020_events": {
+        "tolerance_days": 1,
+        "events_total": 67,
+        "events_detected": 65,
+        "events_missed": 2,
+        "event_detection_rate": 0.9701492537313433
+      },
+      "test_1999_2009": {
+        "n_samples": 10914,
+        "n_positive_flood_days": 15,
+        "n_negative_non_flood_days": 10899,
+        "positive_rate_pct": 0.13743815283122596,
+        "decision_threshold": 0.11,
+        "accuracy": 0.8002565512186183,
+        "precision": 0.00683371298405467,
+        "recall": 1.0,
+        "f1": 0.013574660633484163,
+        "macro_f1": 0.45122611102833343,
+        "pr_auc": 0.08425691266031968,
+        "roc_auc": 0.9877052940636756,
+        "brier_score": 0.031909953504034326,
+        "log_loss": 0.18781408221808363,
+        "false_alarm_rate": 0.20001835030736764,
+        "confusion_matrix": {
+          "tn": 8719,
+          "fp": 2180,
+          "fn": 0,
+          "tp": 15
+        },
+        "bootstrap_95_ci": {
+          "recall": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.003593579088850589,
+            0.010502510647047582
+          ],
+          "f1": [
+            0.00716142295531324,
+            0.020786694282860327
+          ],
+          "pr_auc": [
+            0.03519475997073541,
+            0.1510930838366003
+          ]
+        },
+        "calibration_curve": {
+          "fraction_of_positives": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.014164305949008499
+          ],
+          "mean_predicted_value": [
+            0.0,
+            0.0010062587696345003,
+            0.0027820280984838116,
+            0.0030870605613122753,
+            0.0033583996466676363,
+            0.004845903011798199,
+            0.029830329311887487,
+            0.19432330064386735,
+            0.49676305548027305
+          ]
+        }
+      },
+      "test_1999_2009_events": {
+        "tolerance_days": 1,
+        "events_total": 11,
+        "events_detected": 11,
+        "events_missed": 0,
+        "event_detection_rate": 1.0
+      }
+    },
+    "xgboost": {
+      "calibrator_method": "isotonic",
+      "decision_threshold": 0.11,
+      "test_1980_2020": {
+        "n_samples": 41802,
+        "n_positive_flood_days": 135,
+        "n_negative_non_flood_days": 41667,
+        "positive_rate_pct": 0.3229510549734462,
+        "decision_threshold": 0.11,
+        "accuracy": 0.7854648102961581,
+        "precision": 0.014616990878118475,
+        "recall": 0.9851851851851852,
+        "f1": 0.02880658436213992,
+        "macro_f1": 0.4541101632312246,
+        "pr_auc": 0.3397411555528782,
+        "roc_auc": 0.9865471298451833,
+        "brier_score": 0.03991831223671976,
+        "log_loss": 0.13281228472385206,
+        "false_alarm_rate": 0.21518227854177166,
+        "confusion_matrix": {
+          "tn": 32701,
+          "fp": 8966,
+          "fn": 2,
+          "tp": 133
+        },
+        "bootstrap_95_ci": {
+          "recall": [
+            0.9618152680652681,
+            1.0
+          ],
+          "precision": [
+            0.012191921058036119,
+            0.01709899064741564
+          ],
+          "f1": [
+            0.024087535179623844,
+            0.033615479566862866
+          ],
+          "pr_auc": [
+            0.27164477370130863,
+            0.41078876952004423
+          ]
+        },
+        "calibration_curve": {
+          "fraction_of_positives": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00016471750947125678,
+            0.0,
+            0.00025150905432595576,
+            0.0,
+            0.00026831231553528306,
+            0.034911399100766995
+          ],
+          "mean_predicted_value": [
+            0.0,
+            0.00014965277894277233,
+            0.0003676090405812719,
+            0.0007363770250368163,
+            0.0012097586126548709,
+            0.0014484207298580045,
+            0.009821943765786167,
+            0.08330015174491581,
+            0.22879302866269136,
+            0.6219661725655996
+          ]
+        }
+      },
+      "test_1980_2020_events": {
+        "tolerance_days": 1,
+        "events_total": 67,
+        "events_detected": 65,
+        "events_missed": 2,
+        "event_detection_rate": 0.9701492537313433
+      },
+      "test_1999_2009": {
+        "n_samples": 10914,
+        "n_positive_flood_days": 15,
+        "n_negative_non_flood_days": 10899,
+        "positive_rate_pct": 0.13743815283122596,
+        "decision_threshold": 0.11,
+        "accuracy": 0.7976910390324354,
+        "precision": 0.006747638326585695,
+        "recall": 1.0,
+        "f1": 0.013404825737265416,
+        "macro_f1": 0.4503471295608226,
+        "pr_auc": 0.22060116849354394,
+        "roc_auc": 0.9901153010979601,
+        "brier_score": 0.03498290346789882,
+        "log_loss": 0.11681827612414863,
+        "false_alarm_rate": 0.20258739333883843,
+        "confusion_matrix": {
+          "tn": 8691,
+          "fp": 2208,
+          "fn": 0,
+          "tp": 15
+        },
+        "bootstrap_95_ci": {
+          "recall": [
+            1.0,
+            1.0
+          ],
+          "precision": [
+            0.0035507430248336884,
+            0.010396811059945455
+          ],
+          "f1": [
+            0.0070763597098659654,
+            0.020579639585961717
+          ],
+          "pr_auc": [
+            0.100108307319209,
+            0.39312800440124884
+          ]
+        },
+        "calibration_curve": {
+          "fraction_of_positives": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.015432098765432098
+          ],
+          "mean_predicted_value": [
+            0.0,
+            0.00023969319271332606,
+            0.0003783221413033223,
+            0.0007363770250368166,
+            0.0012097970736606484,
+            0.0014338385907415013,
+            0.00821577240108208,
+            0.0659456746062206,
+            0.17975606234011224,
+            0.5809345065463108
+          ]
+        }
+      },
+      "test_1999_2009_events": {
+        "tolerance_days": 1,
+        "events_total": 11,
+        "events_detected": 11,
+        "events_missed": 0,
+        "event_detection_rate": 1.0
+      }
+    }
+  },
+  "track_a_vs_track_b_1999_2009": [
+    {
+      "Method": "Track A (Pre-1999 Q98 >=1.0)",
+      "Period": "1999-2009 (3 Narmada Test Gauges)",
+      "Flood_Days": 15,
+      "Events_Detected": "7/11",
+      "Precision": 0.20408163265306123,
+      "Recall": 0.6666666666666666,
+      "F1": 0.3125,
+      "False_Alarm_Rate": 0.0035783099366914397,
+      "PR_AUC": 0.39563723970170184
+    },
+    {
+      "Method": "Track A (Pre-1999 Q95 >=1.0)",
+      "Period": "1999-2009 (3 Narmada Test Gauges)",
+      "Flood_Days": 15,
+      "Events_Detected": "10/11",
+      "Precision": 0.04498269896193772,
+      "Recall": 0.8666666666666667,
+      "F1": 0.08552631578947369,
+      "False_Alarm_Rate": 0.025323424167354804,
+      "PR_AUC": 0.2027469354948701
+    },
+    {
+      "Method": "Track B (RANDOM_FOREST, thresh=0.11)",
+      "Period": "1999-2009 (3 Narmada Test Gauges)",
+      "Flood_Days": 15,
+      "Events_Detected": "11/11",
+      "Precision": 0.00683371298405467,
+      "Recall": 1.0,
+      "F1": 0.013574660633484163,
+      "False_Alarm_Rate": 0.20001835030736764,
+      "PR_AUC": 0.08425691266031968
+    },
+    {
+      "Method": "Track B (XGBOOST, thresh=0.11)",
+      "Period": "1999-2009 (3 Narmada Test Gauges)",
+      "Flood_Days": 15,
+      "Events_Detected": "11/11",
+      "Precision": 0.006747638326585695,
+      "Recall": 1.0,
+      "F1": 0.013404825737265416,
+      "False_Alarm_Rate": 0.20258739333883843,
+      "PR_AUC": 0.22060116849354394
+    }
+  ]
+}

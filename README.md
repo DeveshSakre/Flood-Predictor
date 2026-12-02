@@ -1,225 +1,122 @@
-# ML-Based Flood Prediction for Ungauged Rivers
+# Flood Predictor — ML-Based Flood Prediction for Ungauged Rivers
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python: 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](requirements.txt)
-[![Status: Under Development](https://img.shields.io/badge/Status-Under%20Development-orange.svg)](#current-project-status)
+**End-to-End Discharge Uncertainty & Strict Causal ($t-1$) Flood Risk Classification**
 
-**Framework Architecture**: Regional Temporal Convolutional Network (TCN) + River-Network Graph Attention Network (GAT) + Quantile Regression  
-**Study Region**: Peninsular India (472 CAMELS-IND Catchments)  
-**Primary Datasets**: CAMELS-IND, HydroRIVERS Asia, HydroBASINS Asia  
+**Repository:** `Flood-Predictor-member4`  
+**Status:** Complete, Integrated & Verified (`84/84` automated tests passing)  
+**Primary Inference CLI:** `python -m src.predict --catchment_id <5-digit ID> --date <YYYY-MM-DD>`
 
 ---
 
-## 1. Project Objective
+## Project Overview
 
-The overarching goal of this project is to develop a deep-learning hydrological modeling framework capable of predicting daily streamflow and extreme flood hazard quantiles ($P_{10}, P_{50}, P_{90}$) in **genuinely ungauged river basins**. 
+This capstone builds an out-of-sample hydrological forecasting and flood-risk warning stack for ungauged Indian river catchments using **CAMELS-IND** (472 catchments, 1980–2020), **HydroRIVERS / HydroBASINS** directed river topology, and **INDOFLOODS** verified flood-event records.
 
-In an operational ungauged setting, target rivers possess **no historical streamflow gauges**. Therefore, our model must map directly from continuous meteorological forcing, static physiographic characteristics, and upstream river-network graph topology to river discharge without ever using historical target streamflow as an input feature.
+The operational pipeline joins two frozen stages under strict partition and causal isolation:
+1. **Option B Discharge Uncertainty Model (`RegionalTCN + RiverGAT + QuantileHead`):** Predicts continuous daily streamflow quantiles `[Q10, Q50, Q90]` in m³/s with `0.0%` quantile crossing using `t-64..t-1` weather memory, `129` static physiographic traits, and directed graph message passing.
+2. **Track B2 Strict $t-1$ Causal Flood Classifier (`XGBoost`):** Uses `47` strictly causal inputs (Option B quantiles, 30-day Q50 dynamics, train-fitted `RegionalQ98Estimator`, strictly lagged `t-1` meteorology/soil, and approved physiography — zero day-$t$ observed weather!) to output flood risk scores, `YES/NO/UNKNOWN` decisions, and experimental screening tiers (`NORMAL / ALERT / HIGH_RISK / UNKNOWN`).
 
----
-
-## 2. Problem Statement
-
-Traditional conceptual hydrological models require extensive calibration against years of observed streamflow at the target river section, rendering them ineffective or unreliable in ungauged regions. While deep neural networks (e.g. LSTMs) have demonstrated high accuracy in gauged basins, conventional machine learning setups suffer from severe failure modes when applied to ungauged rivers:
-1. **Advective River Network Leakage**: Random catchment-level train/test splits place upstream and downstream gauges along the same river system into both training and evaluation sets. Because downstream streamflow is physically driven by upstream runoff, models learn trivial spatial interpolation rather than genuine rainfall-runoff physics.
-2. **Ignoring Fluvial Topology**: Standard temporal models treat each catchment as an isolated point in space, failing to route tributary discharge downstream along the river network.
-3. **Deterministic Limitations**: Floods are extreme events accompanied by high uncertainty. Deterministic point forecasts fail to convey critical prediction bounds during severe monsoonal extremes.
-
-Our planned framework addresses these gaps by coupling **Temporal Convolutional Networks (TCN)** for multi-scale rainfall-runoff dynamics, **Graph Attention Networks (GAT)** for topological river routing, and **Quantile Regression** for calibrated uncertainty quantification.
+> **Important Scientific Disclaimers:**
+> - Experimental screening categories (`NORMAL / ALERT / HIGH_RISK / UNKNOWN`) use validation-selected thresholds (`ALERT >= 0.21`, `HIGH_RISK >= 0.69`) and are **not** official Central Water Commission (CWC) warning stages.
+> - INDOFLOODS ground-truth flood labels match **3 Narmada held-out test gauges** (`12004, 12020, 12026`); the **5 operational demo catchments** (`05020, 15029, 17004, 17010, 17020`) run as forward prediction demonstrations with no ground-truth labels.
+> - Because validation flood prevalence (`2.60%`) exceeds Narmada test prevalence (`0.32%`), validation-isotonic outputs serve as screening rank scores (`Train-OOF-Platt` provides base-rate-consistent probabilities on `0.94%` training prevalence).
 
 ---
 
-## 3. Datasets
+## Verified Experimental Results
 
-1. **CAMELS-IND (v2.2, March 2025)**:
-   - 472 catchments across Peninsular India spanning 15 major river basins.
-   - 41 years of continuous daily hydrometeorological forcing (1980–2020, 14,976 timesteps) including IMD rainfall/temperature, IMDAA reanalysis radiation/humidity/wind/soil moisture, and GLEAM evapotranspiration.
-   - 218 static catchment attributes spanning topography, climate normals, land cover, soil, geology, and dams.
-   - Daily observed discharge compiled from Central Water Commission (CWC) gauging stations.
-2. **HydroRIVERS Asia (v1.0)**:
-   - 1,428,959 river reaches providing explicit directed downhill routing (`NEXT_DOWN`), reach lengths, upstream contributing drainage areas (`UPLAND_SKM`), and Strahler stream orders (`ORD_STRA`).
-3. **HydroBASINS Asia (v1c)**:
-   - 12 hierarchical polygon layers structured via Pfafstetter topological codes, enabling macro-basin grouping and regional boundaries.
+### 1. Continuous Discharge Evaluation (`37` Unseen Test Catchments)
+Verified live in [`experiments/baseline/verify_discharge_pipeline.py`](experiments/baseline/verify_discharge_pipeline.py) and saved to [`results/comparison/verified_discharge_comparison.csv`](results/comparison/verified_discharge_comparison.csv):
+
+| Model | Evaluation Period | Median NSE | Mean NSE | Median KGE | Median r | NSE > 0 (%) | 80% PICP / MPIW |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Option B (TCN + GAT + Quantiles)** | `1999-10-01` to `2009-09-30` (Matched) | **0.2344** | **-0.2914** | **0.2794** | **0.7019** | **81.08%** (30/37) | **90.50% / 185.09 m³/s** |
+| **RegionalTCN (Live Checkpoint)** | `1999-10-01` to `2009-09-30` (Matched) | 0.1936 | -2.1544 | 0.1981 | 0.6854 | 64.86% (24/37) | — |
+| **XGBoost Baseline** | `1999-10-01` to `2009-09-30` (Matched) | -3.0106 | -45.4230 | -5.4082 | 0.5929 | 24.32% (9/37) | — |
+| **RegionalTCN (Committed)** | `1980–2020` Full Record | 0.2072 | -1.9023 | 0.2253 | 0.6844 | 70.27% (26/37) | — |
+| **Base TCN (Committed)** | `1980–2020` Full Record | 0.1498 | -0.0612 | -0.0815 | 0.6315 | 83.78% (31/37) | — |
+| **XGBoost Baseline** | `1980–2020` Full Record | -3.2423 | -29.9061 | -5.6373 | 0.6137 | 24.32% (9/37) | — |
+
+### 2. Flood Classification Evaluation (3 Held-Out Narmada Test Gauges)
+Three tracks are preserved independently:
+- **Track A (Pre-1999 Statistical Q98/Q95 Proxies):** [`results/flood_risk/risk_evaluation_summary.json`](results/flood_risk/risk_evaluation_summary.json) — Q98 achieves `7/11` events (`PR-AUC 0.3956`) in `1999–2009`, but requires historical flow observations.
+- **Track B1 (Same-Day-Weather Research Benchmark — Non-Operational):** [`results/flood_classifier/evaluation_summary.json`](results/flood_classifier/evaluation_summary.json) — XGBoost achieves `1980–2020` `ROC-AUC = 0.9865`, `PR-AUC = 0.3397`, `65/67` events (`98.5%` day recall).
+- **Track B2 (Strict $t-1$ Causal Operational XGBoost):** [`results/flood_classifier_strict_t1/strict_t1_summary.json`](results/flood_classifier_strict_t1/strict_t1_summary.json) — Zero day-$t$ observed weather:
+  - **Discrimination (`1980–2020`, 67 events / 135 flood days):** `ROC-AUC = 0.9866 (raw) / 0.9841 (Val-Iso)`, `PR-AUC = 0.2798 (raw)`.
+  - **Discrimination (`1999–2009`, 11 events / 15 flood days):** `ROC-AUC = 0.9858 (raw) / 0.9847 (Val-Iso)`, `PR-AUC = 0.1508 (raw)`.
+  - **Two-Tier Screening (`1980–2020`):** `ALERT >= 0.21` detects **`65/67` events (97.0%)** and **`133/135` days (98.5%)** (`FAR = 14.67%`); `HIGH_RISK >= 0.69` detects **`61/67` events (91.0%)** with `FAR = 3.57%` (`14.09` alerts/catchment-year).
 
 ---
 
-## 4. Current Experimental Setup & Leakage-Safe Splits
+## Environment Setup
 
-To ensure scientifically defensible evaluation, we established a **River-Network-Aware Regional Basin Split** that guarantees **strictly zero upstream-downstream, zero river-basin, and zero HydroBASINS overlap** between training, validation, and test sets:
-
-```
-                         242 GAUGED CATCHMENTS (>=30% Flow)
-                                 │
-           ┌─────────────────────┼─────────────────────┐
-           ▼                     ▼                     ▼
-      SOURCE/TRAIN           VALIDATION           HELD-OUT TEST
-     (169 Catchments)      (36 Catchments)       (37 Catchments)
-     - Godavari (50)       - Cauvery (21)        - Mahanadi (19)
-     - Krishna (41)        - Tapi (10)           - Narmada (18)
-     - WFRS (25)           - Sabarmati (5)       
-     - EFRS (12)                                 
-     - WFRN (10)                                 
-     - Others (31)                               
-           │                     │                     │
-           ▼                     ▼                     ▼
-     Train Regional        Tune Hyper-           STRICTLY UNGAUGED:
-     TCN + GAT             parameters            - Streamflow HIDDEN!
-     Architecture                                - Conditioned ONLY on
-                                                   met/soil + static +
-                                                   river network graph
-                                                       │
-                                                       ▼
-                                                 EVALUATION:
-                                                 Compare predictions
-                                                 against held-out
-                                                 ground-truth streamflow
-                                                 (NSE, KGE, Quantile Loss)
-
-                                 │
-                                 ▼
-                     OPERATIONAL FORWARD DEPLOYMENT
-                     (5 Clean Zero-Flow Catchments)
-                     - Run trained model forward
-                     - Generate daily hydrographs & flood risk maps
-                     - Explicitly report: No ground-truth verification possible
+```powershell
+# Activate project virtual environment (Python 3.13)
+.\.venv\Scripts\Activate.ps1
 ```
 
-### Key Partition Statistics
-- **Source/Train (169 catchments)**: 10 isolated river basins. Mean area: $19,558\text{ km}^2$, mean flow availability: $75.4\%$.
-- **Validation (36 catchments)**: 3 isolated basins (Cauvery, Tapi, Sabarmati). Mean area: $15,555\text{ km}^2$, mean flow availability: $67.0\%$.
-- **Held-Out Test (37 catchments)**: 2 completely independent basins (Mahanadi and Narmada). Mean area: $19,742\text{ km}^2$, **median flow availability: $94.3\%$**.
-- **Operational Ungauged Demo (5 catchments)**: 5 verified, non-nested zero-flow catchments (`05020`, `15029`, `17004`, `17010`, `17020`) for real-world forward simulation.
+Raw dataset paths default to `data/raw` (`CAMELS_IND_All_Catchments` and `INDOFLOODS_dataset`) and can be overridden via environment variable `FLOOD_RAW_DIR` or `--raw_dir`.
 
 ---
 
-## 5. Model Development Plan
+## Reproducible Commands
 
-> [!NOTE]
-> The full neural architecture is **UNDER ACTIVE DEVELOPMENT**. We are following a phased, milestone-based implementation:
+### 1. End-to-End Operational Prediction CLI (`Strict t-1`)
+```powershell
+# Held-out unseen Narmada test catchment
+.\.venv\Scripts\python.exe -m src.predict --catchment_id 12026 --date 2005-08-18
 
-```
-Phase 1: Baselines (Next Step)      Phase 2: Regional TCN        Phase 3: River GAT + Quantile
-┌───────────────────────────┐       ┌───────────────────────┐    ┌───────────────────────────┐
-│ • Linear / Ridge          │  ───> │ • Dilated Causal Conv │───>│ • Topological Message Pass │
-│ • XGBoost (Global Static) │       │ • Multi-scale Receptive│   │ • Attention Routing       │
-│ • Standard LSTM Baseline  │       │ • Temporal Embedding  │    │ • Pinball Loss (P10/50/90)│
-└───────────────────────────┘       └───────────────────────┘    └───────────────────────────┘
+# Operational ungauged demo catchment (JSON output)
+.\.venv\Scripts\python.exe -m src.predict --catchment_id 05020 --date 2005-08-18 --json
+
+# Insufficient <64d lookback history edge case (returns UNKNOWN)
+.\.venv\Scripts\python.exe -m src.predict --catchment_id 12026 --date 1980-01-05
 ```
 
----
+### 2. Capstone Live Demo & Audits
+```powershell
+# End-to-end live demo across Narmada test & all 5 ungauged demo basins
+.\.venv\Scripts\python.exe -m experiments.demo.capstone_demo
 
-## 6. Repository Structure
+# Period-matched discharge verification across all 37 test catchments
+.\.venv\Scripts\python.exe experiments\baseline\verify_discharge_pipeline.py
 
-```
-ml-flood-prediction-ungauged-rivers/
-│
-├── README.md                                          # Project overview and setup
-├── LICENSE                                            # MIT License
-├── .gitignore                                         # Git exclusion rules
-├── requirements.txt                                   # Pip dependencies
-├── environment.yml                                    # Conda environment definition
-│
-├── data/
-│   ├── README.md                                      # Raw data placement and paths
-│   ├── raw/                                           # Local raw data (NOT tracked in Git)
-│   │   └── .gitkeep
-│   └── processed/                                     # Model-ready metadata & graphs (TRACKED)
-│       ├── README.md
-│       ├── final_feature_list.csv                     # 159 approved model features
-│       ├── id_mapping.csv                             # Master 5-digit canonical ID cross-reference
-│       ├── catchment_groups.csv                       # Status of all 472 catchments
-│       ├── candidate_source_catchments.csv            # 169 training catchments
-│       ├── candidate_validation_catchments.csv        # 36 validation catchments
-│       ├── candidate_unseen_test_catchments.csv       # 37 held-out test catchments
-│       ├── scalers/                                   # Train-only scalers & imputation rules
-│       └── graph/                                     # Directed river graphs (nodes, edges, adj)
-│
-├── src/                                               # Core modular source code
-│   ├── data/                                          # Data loaders, preprocessing & lag features
-│   ├── spatial/                                       # River network graph tools & HydroSHEDS utils
-│   ├── models/                                        # Model architectures (Baselines, TCN, GAT)
-│   ├── uncertainty/                                   # Pinball loss & quantile regression
-│   ├── evaluation/                                    # Hydrological metrics (NSE, KGE, Peak Timing)
-│   └── utils/                                         # Config parsers, logging & seeds
-│
-├── configs/                                           # Declarative YAML experiment configs
-│   ├── data_config.yaml
-│   ├── baseline_config.yaml
-│   ├── tcn_config.yaml
-│   ├── gat_config.yaml
-│   └── quantile_config.yaml
-│
-├── experiments/                                       # Experiment scripts & runner logs
-│   ├── README.md
-│   ├── baseline/
-│   ├── regional_tcn/
-│   ├── regional_tcn_gat/
-│   └── quantile/
-│
-├── notebooks/                                         # Exploratory and audit notebooks
-├── results/                                           # Metric outputs, benchmark tables, plots
-├── models/                                            # Model checkpoints (NOT tracked in Git)
-├── reports/                                           # Formal milestone audit reports
-├── docs/                                              # In-depth architectural & team docs
-└── tests/                                             # Unit and integration tests
+# Full split, OOF fold, graph isolation, INDOFLOODS, & strict t-1 leakage audit
+.\.venv\Scripts\python.exe experiments\audit\run_full_leakage_and_data_audit.py
 ```
 
----
+### 3. Training & Experiment Reproduction
+```powershell
+# Stage 4 OOF Option B forecast generation
+.\.venv\Scripts\python.exe experiments\flood_classifier\prepare_training_data.py
 
-## 7. Installation & Setup
+# Strict t-1 operational flood classifier training, calibration & two-tier evaluation
+.\.venv\Scripts\python.exe experiments\flood_classifier_strict_t1\run_strict_t1_experiment.py
 
-### 7.1 Clone and Environment Setup
-```bash
-# 1. Clone the repository
-git clone https://github.com/<your-org>/ml-flood-prediction-ungauged-rivers.git
-cd ml-flood-prediction-ungauged-rivers
-
-# 2. Create virtual environment using Conda
-conda env create -f environment.yml
-conda activate ml-flood-ungauged
-
-# Alternatively using Pip
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# Original same-day benchmark training & verification
+.\.venv\Scripts\python.exe experiments\flood_classifier\train_classifier.py
+.\.venv\Scripts\python.exe experiments\flood_classifier\evaluate_classifier.py
 ```
 
-### 7.2 Local Data Configuration
-1. Place local raw datasets into `data/raw/` as documented in [`data/README.md`](data/README.md).
-2. Configure dataset paths in [`configs/data_config.yaml`](configs/data_config.yaml).
-3. Run test suite to verify data and graph integrity:
-   ```bash
-   pytest tests/
-   ```
+### 4. Automated Test Suite
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ -v
+```
+Latest full-suite verification log: [`results/logs/pytest_full_suite.log`](results/logs/pytest_full_suite.log) (**84 passed, 0 failed, 0 skipped**).
 
 ---
 
-## 8. Team Collaboration Workflow
+## Key Repository Artifacts
 
-For our 5-person team, all development follows feature branches branching off `main`:
-- **Member 1 (Data & Preprocessing)**: `member1-data`
-- **Member 2 (TCN & Regional TCN)**: `member2-tcn`
-- **Member 3 (River-Network GAT)**: `member3-gat`
-- **Member 4 (Quantile Regression & Uncertainty)**: `member4-uncertainty`
-- **Member 5 (Baselines, Evaluation & Integration)**: `member5-evaluation`
-
-Refer to [`docs/team_workflow.md`](docs/team_workflow.md) for branch management, PR review, and commit standards.
-
----
-
-## 9. Current Project Status
-
-- [x] **Step 1: Data Audit & Feature Classification** (Completed — 269 variables audited, anti-leakage rules codified).
-- [x] **Step 2: Leakage-Safe Catchment Split Design** (Completed — 169 Train / 36 Val / 37 Test / 5 Ungauged Demo).
-- [x] **Step 3: Model-Ready Preprocessing & Graph Construction** (Completed — Train-only scalers fitted, 3 DAGs constructed).
-- [ ] **Step 4: Baseline Models Implementation** (Next Step — XGBoost and standard LSTM benchmarks).
-- [ ] **Step 5: Regional TCN Implementation** (Under Development).
-- [ ] **Step 6: River-Network GAT Integration** (Under Development).
-- [ ] **Step 7: Quantile Regression & Uncertainty Evaluation** (Under Development).
-
----
-
-## 10. Data Privacy & Licensing
-- Code released under the [MIT License](LICENSE).
-- CAMELS-IND dataset is open for academic and research purposes; users must cite Mangukiya et al. (2025).
-- HydroRIVERS and HydroBASINS datasets are provided by World Wildlife Fund (WWF) HydroSHEDS (Lehner & Grill, 2013).
+| Path | Purpose |
+|---|---|
+| [`src/predict.py`](src/predict.py) | Unified operational `strict_t1` inference engine & CLI (`python -m src.predict`) |
+| [`src/models/regional_tcn.py`](src/models/regional_tcn.py) | `RegionalTCN` temporal-static discharge encoder |
+| [`src/models/river_gat.py`](src/models/river_gat.py) | `RiverGAT` directed river-network spatial encoder |
+| [`src/uncertainty/quantile_regression.py`](src/uncertainty/quantile_regression.py) | `QuantileHead` non-crossing `[P10, P50, P90]` module |
+| [`src/flood_classifier/feature_builder.py`](src/flood_classifier/feature_builder.py) | Causal feature pipeline supporting `forcing_lag_days=1` (`strict_t1`) |
+| [`src/flood_classifier/calibration.py`](src/flood_classifier/calibration.py) | Platt/isotonic calibration, prior-shift adjustment, two-tier evaluation |
+| [`reports/CAPSTONE_AUDIT_REPORT.md`](reports/CAPSTONE_AUDIT_REPORT.md) | Phase 1 repository & checkpoint audit |
+| [`reports/CAPSTONE_FINAL_REPORT.md`](reports/CAPSTONE_FINAL_REPORT.md) | Comprehensive final technical Capstone report |
+| [`reports/CAPSTONE_PRESENTATION.md`](reports/CAPSTONE_PRESENTATION.md) | Defense slide deck summary |
+| [`reports/strict_t1_vs_benchmark_report.md`](reports/strict_t1_vs_benchmark_report.md) | Strict $t-1$ causality, NWP & distribution-shift calibration study |

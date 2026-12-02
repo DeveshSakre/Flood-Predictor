@@ -1,0 +1,47 @@
+{
+  "note": "Operational ungauged demonstration outputs only. These 5 catchments have 0% observed streamflow and no INDOFLOODS labels; accuracy and classification metrics cannot be computed without independent ground truth.",
+  "model_used": "xgboost",
+  "decision_threshold": 0.11,
+  "summary": [
+    {
+      "catchment_id": "05020",
+      "total_days": 14912,
+      "predicted_flood_days": 457,
+      "max_flood_probability": 0.66,
+      "mean_flood_probability": 0.018072299263258252,
+      "max_q50_m3s": 920.1111
+    },
+    {
+      "catchment_id": "15029",
+      "total_days": 14912,
+      "predicted_flood_days": 915,
+      "max_flood_probability": 0.5294117647058824,
+      "mean_flood_probability": 0.04228000760517466,
+      "max_q50_m3s": 806.6787
+    },
+    {
+      "catchment_id": "17004",
+      "total_days": 14912,
+      "predicted_flood_days": 352,
+      "max_flood_probability": 0.6415094339622641,
+      "mean_flood_probability": 0.02545453455668905,
+      "max_q50_m3s": 721.59045
+    },
+    {
+      "catchment_id": "17010",
+      "total_days": 14912,
+      "predicted_flood_days": 462,
+      "max_flood_probability": 0.6051779935275082,
+      "mean_flood_probability": 0.02047074238173257,
+      "max_q50_m3s": 543.4553
+    },
+    {
+      "catchment_id": "17020",
+      "total_days": 14912,
+      "predicted_flood_days": 324,
+      "max_flood_probability": 0.5294117647058824,
+      "mean_flood_probability": 0.01934426415307853,
+      "max_q50_m3s": 802.64746
+    }
+  ]
+}

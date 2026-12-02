@@ -1,0 +1,51 @@
+{
+  "n_folds": 5,
+  "total_train_catchments": 169,
+  "gauge_overlap_count": 0,
+  "shared_river_basins": [],
+  "shared_connectivity_groups": [],
+  "shared_main_bas": [],
+  "cross_fold_edges_count": 0,
+  "cross_fold_edges": [],
+  "cross_fold_proximity_lt_km": 10.0,
+  "close_cross_fold_pairs_count": 0,
+  "close_cross_fold_pairs": [],
+  "all_checks_passed": true,
+  "fold_summary": [
+    {
+      "oof_fold": 0,
+      "n_catchments": 25,
+      "n_indo_matched": 22,
+      "n_indo_events_1980_2020": 873,
+      "basins": "WFRS"
+    },
+    {
+      "oof_fold": 1,
+      "n_catchments": 41,
+      "n_indo_matched": 21,
+      "n_indo_events_1980_2020": 406,
+      "basins": "Krishna"
+    },
+    {
+      "oof_fold": 2,
+      "n_catchments": 50,
+      "n_indo_matched": 4,
+      "n_indo_events_1980_2020": 332,
+      "basins": "Godavari"
+    },
+    {
+      "oof_fold": 3,
+      "n_catchments": 15,
+      "n_indo_matched": 9,
+      "n_indo_events_1980_2020": 227,
+      "basins": "EFRN, WFRN"
+    },
+    {
+      "oof_fold": 4,
+      "n_catchments": 38,
+      "n_indo_matched": 10,
+      "n_indo_events_1980_2020": 226,
+      "basins": "Brahmani-Baitarani, EFRS, Mahi, Pennar, Subernarekha"
+    }
+  ]
+}
